@@ -221,10 +221,10 @@ export function createGaragePreview(canvas){
  const gl=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
  gl.setPixelRatio(Math.min(devicePixelRatio||1,1.25));gl.outputColorSpace=THREE.SRGBColorSpace;gl.toneMapping=THREE.ACESFilmicToneMapping;gl.toneMappingExposure=1.15;
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x111a22);
- const camera=new THREE.PerspectiveCamera(35,1,.1,60);camera.position.set(5.2,3.1,7.1);camera.lookAt(0,.85,0);
+ const camera=new THREE.PerspectiveCamera(35,1,.1,60);camera.position.set(5.2,3.1,-7.1);camera.lookAt(0,.85,0);
  scene.add(new THREE.HemisphereLight(0xc6ddf7,0x202a34,2));
- const key=new THREE.DirectionalLight(0xffffff,3);key.position.set(-4,7,5);scene.add(key);
- const rim=new THREE.DirectionalLight(0x86b9ff,2.5);rim.position.set(4,3,-5);scene.add(rim);
+ const key=new THREE.DirectionalLight(0xffffff,3);key.position.set(-4,7,-5);scene.add(key);
+ const rim=new THREE.DirectionalLight(0x86b9ff,2.5);rim.position.set(4,3,5);scene.add(rim);
  const floor=new THREE.Mesh(new THREE.CircleGeometry(5,64),M(0x1b2832,.5,.4));floor.rotation.x=-Math.PI/2;floor.position.y=-.12;scene.add(floor);
  const ring=new THREE.Mesh(new THREE.TorusGeometry(3.2,.012,6,80),new THREE.MeshBasicMaterial({color:0x9ac7e8,transparent:true,opacity:.3}));ring.rotation.x=Math.PI/2;ring.position.y=-.1;scene.add(ring);
  let vehicle=null,active=true,angle=0,lastW=0,lastH=0,raf=0;
