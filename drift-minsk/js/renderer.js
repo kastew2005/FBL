@@ -116,8 +116,8 @@ export function createRenderer(canvas){
   camera.position.y+=(4.2-camera.position.y)*.07;
   camera.position.z+=(z+9.3-camera.position.z)*.09;
   camera.lookAt(x*.72,1.05,z-7.5);
-  for(const item of buildings){const rel=((z-item.baseZ)%8820+8820)%8820;item.group.position.z=z-rel-30}
-  for(const item of lamps){const rel=((item.baseZ-z)%11760+11760)%11760;item.group.position.z=z-rel-20}
+  for(const item of buildings){const rel=((z-item.baseZ)%8820+8820)%8820;item.group.position.z=z-rel}
+  for(const item of lamps){const rel=((item.baseZ-z)%11760+11760)%11760;item.group.position.z=z-rel}
   renderer.render(scene,camera);
  }
  return {draw,get size(){return {width:innerWidth,height:innerHeight}}};
