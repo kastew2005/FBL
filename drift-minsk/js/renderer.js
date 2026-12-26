@@ -150,3 +150,66 @@ export function createRenderer(canvas){
  }
  return {draw,get size(){return {width:innerWidth,height:innerHeight}}};
 }
+
+export function createGaragePreview(canvas){
+ const gl=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
+ gl.setPixelRatio(Math.min(devicePixelRatio||1,1.35));gl.setSize(canvas.clientWidth||420,canvas.clientHeight||220,false);
+ gl.outputColorSpace=THREE.SRGBColorSpace;gl.toneMapping=THREE.ACESFilmicToneMapping;
+ const scene=new THREE.Scene();
+ const camera=new THREE.PerspectiveCamera(36,(canvas.clientWidth||420)/(canvas.clientHeight||220),.1,50);
+ camera.position.set(5,3.2,6.8);camera.lookAt(0,.8,0);
+ scene.add(new THREE.HemisphereLight(0xbdd8ff,0x26303a,2));
+ const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(-4,7,5);scene.add(key);
+ const rimLight=new THREE.DirectionalLight(0x9dceff,2);rimLight.position.set(4,3,-5);scene.add(rimLight);
+ const floor=new THREE.Mesh(new THREE.CircleGeometry(5,48),new THREE.MeshStandardMaterial({color:0x18232c,roughness:.7,metalness:.2}));
+ floor.rotation.x=-Math.PI/2;floor.position.y=-.12;scene.add(floor);
+ const group=new THREE.Group();scene.add(group);
+ const bodyMat=new THREE.MeshPhysicalMaterial({color:0xd7dce0,roughness:.24,metalness:.68,clearcoat:1});
+ const glass=new THREE.MeshPhysicalMaterial({color:0x142a39,roughness:.15,metalness:.35,clearcoat:1});
+ const rubber=new THREE.MeshStandardMaterial({color:0x090b0d,roughness:.9});
+ const alloy=new THREE.MeshStandardMaterial({color:0x9ba8b1,roughness:.27,metalness:.85});
+ const addBox=(w,h,d,material,x,y,z)=>{const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);mesh.position.set(x,y,z);group.add(mesh);return mesh};
+ addBox(1.9,.52,4.2,bodyMat,0,.7,0);
+ addBox(1.7,.22,.85,bodyMat,0,1.02,-1.62);
+ addBox(1.72,.2,.72,bodyMat,0,1.02,1.7);
+ const cabin=addBox(1.48,.72,2.1,bodyMat,0,1.27,-.05);
+ const roof=addBox(1.36,.1,1.28,bodyMat,0,1.65,-.08);
+ addBox(1.3,.52,.035,glass,0,1.35,-1.12).rotation.x=-.48;
+ addBox(1.3,.5,.035,glass,0,1.36,.99).rotation.x=Math.PI+.48;
+ for(const side of [-1,1]){
+  const sideGlass=addBox(.035,.48,1.55,glass,side*.75,1.35,-.05);
+  addBox(.1,.16,.22,bodyMat,side*.98,1.2,-.55);
+ }
+ const wheels=[];
+ for(const z of [-1.48,1.48])for(const x of [-.96,.96]){
+  const wheel=new THREE.Group();wheel.position.set(x,.43,z);group.add(wheel);
+  const tire=new THREE.Mesh(new THREE.CylinderGeometry(.37,.37,.24,24),rubber);tire.rotation.z=Math.PI/2;wheel.add(tire);
+  const rim=new THREE.Mesh(new THREE.CylinderGeometry(.23,.23,.255,18),alloy);rim.rotation.z=Math.PI/2;wheel.add(rim);
+  for(let n=0;n<8;n++){const spoke=new THREE.Mesh(new THREE.BoxGeometry(.035,.035,.28),alloy);spoke.position.set(0,Math.cos(n*Math.PI/4)*.12,Math.sin(n*Math.PI/4)*.12);spoke.rotation.x=n*Math.PI/4;wheel.add(spoke)}
+  wheels.push(wheel);
+ }
+ for(const x of [-.62,.62]){
+  addBox(.4,.14,.05,new THREE.MeshStandardMaterial({color:0xfff0c4,emissive:0xffc66b,emissiveIntensity:1.6}),x,.82,-2.12);
+  addBox(.4,.14,.05,new THREE.MeshStandardMaterial({color:0xff1726,emissive:0xa50010,emissiveIntensity:1.4}),x,.82,2.12);
+ }
+ const shadow=new THREE.Mesh(new THREE.CircleGeometry(1.5,32),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35}));
+ shadow.rotation.x=-Math.PI/2;shadow.scale.set(1,.58,1);shadow.position.y=-.1;group.add(shadow);
+ let active=true,lastWidth=0,lastHeight=0,angle=0;
+ function setCar(car){
+  bodyMat.color.set(car.color);
+  const sedan=car.id==='vaz2107';
+  cabin.scale.z=sedan?1.16:1;roof.scale.z=sedan?1.18:1;
+  group.userData.carId=car.id;
+ }
+ function resize(){
+  const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
+  if(w===lastWidth&&h===lastHeight)return;
+  lastWidth=w;lastHeight=h;gl.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+ }
+ function animate(){
+  if(!active)return;resize();angle+=.004;group.rotation.y=Math.sin(angle*.55)*.12;group.rotation.y+=.004;
+  gl.render(scene,camera);requestAnimationFrame(animate);
+ }
+ animate();
+ return {setCar,dispose(){active=false;gl.dispose()}};
+}
