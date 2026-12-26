@@ -20,8 +20,7 @@ function updateHud(result){
  $('angle').textContent=result.angle+'°';
  $('gear').textContent=state.speed<2?'N':state.speed<45?'1':state.speed<85?'2':state.speed<130?'3':'4';
  $('score').textContent=String(Math.floor(state.score)).padStart(6,'0');
- const zone=Math.floor(state.y/3500)%3;
- $('street').textContent=['ПР-Т НЕЗАВИСИМОСТИ','УЛ. НЕМАНСКАЯ','ПЛОЩАДЬ ПОБЕДЫ'][zone];
+ $('street').textContent='DRIFT ARENA • ТЕСТОВАЯ ПЛОЩАДКА';
 }
 function frame(now){
  if(!state||paused)return;
