@@ -1,16 +1,16 @@
 import {CARS,createCarState} from './cars.js';
 import {initInput,resetInput} from './input.js';
 import {stepCar} from './physics.js';
-import {createRenderer} from './renderer.js';
+import {createRenderer,createGaragePreview} from './renderer.js';
 const $=id=>document.getElementById(id);
-const input=initInput(),renderer=createRenderer($('world'));
+const input=initInput(),renderer=createRenderer($('world')),garagePreview=createGaragePreview($('garage3d'));
 let selected=0,state=null,raf=0,paused=false,last=0;
 function selectCar(index){
  selected=(index+CARS.length)%CARS.length;const car=CARS[selected];
  $('carName').textContent=car.name;$('carDesc').textContent=car.desc;$('power').textContent=car.power+' л.с.';
  $('grip').textContent=car.grip>65?'Высокое':car.grip>50?'Среднее':'Низкое';
  $('powerBar').style.width=(car.power/450*100)+'%';$('gripBar').style.width=car.grip+'%';
- $('carArt').style.setProperty('--car',car.color);$('carCount').textContent=String(selected+1).padStart(2,'0')+' / '+String(CARS.length).padStart(2,'0');
+ garagePreview.setCar(car);$('carCount').textContent=String(selected+1).padStart(2,'0')+' / '+String(CARS.length).padStart(2,'0');
  $('dots').innerHTML=CARS.map((_,i)=>'<i class="'+(i===selected?'active':'')+'"></i>').join('');
 }
 $('prevCar').addEventListener('click',()=>selectCar(selected-1));
