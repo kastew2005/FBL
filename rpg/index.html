@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101712"><meta name="description" content="Тропа Пепла — атмосферная 2D RPG от первого лица.">
+<title>Тропа Пепла — RPG</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+<header class="topbar"><a class="brand" href="../">FBL <span>•</span> ИГРЫ</a><div class="top-actions"><span id="dayLabel">День I</span><button id="saveBtn" class="small">Сохранить</button></div></header>
+<main>
+<section class="hero"><div><p class="eyebrow">АВТОРСКАЯ 2D RPG · ОТ ПЕРВОГО ЛИЦА</p><h1>Тропа <em>Пепла</em></h1><p class="sub">Королевство умерло не за одну ночь. Но кто-то всё ещё разжигает огни.</p></div><div class="chapter">ГЛАВА I <b>Последний тракт</b></div></section>
+<section class="game-layout">
+<div class="scene-wrap"><div class="scene-head"><span id="locationName">Старый тракт</span><span id="weather">☁ Сумерки</span></div>
+<div class="scene" id="scene"><canvas id="view" aria-label="Вид от первого лица"></canvas><div class="scene-vignette"></div><div class="scene-caption" id="sceneCaption">Ветер гонит пепел по разбитой дороге…</div><div class="toast" id="toast"></div></div>
+<div class="move-panel"><button data-move="left" aria-label="Повернуть налево">↶</button><button data-move="forward" class="primary" aria-label="Идти вперёд">↑ ИДТИ</button><button data-move="right" aria-label="Повернуть направо">↷</button><button data-move="back" aria-label="Назад">↓</button></div>
+<div class="hint">На компьютере: WASD — движение · ← → — поворот · E — действие · Пробел — удар</div></div>
+<aside class="sidebar">
+<div class="panel player-panel"><div class="panel-title">ПУТНИК <span id="level">УР. 1</span></div><div class="player-name" id="playerName">Безымянный</div><div class="stat"><span>❤ Здоровье</span><b id="hpText">100 / 100</b></div><div class="bar"><i id="hpBar"></i></div><div class="stat"><span>✦ Опыт</span><b id="xpText">0 / 40</b></div><div class="bar xp"><i id="xpBar"></i></div><div class="stat"><span>⚔ Сила</span><b id="powerText">8</b></div><div class="stat"><span>◈ Золото</span><b id="goldText">12</b></div></div>
+<div class="panel"><div class="panel-title">ЗАДАНИЕ <span class="live">АКТИВНО</span></div><h3 id="questTitle">Пепел на ветру</h3><p id="questText">Найди путника у старого тракта и узнай, что случилось с деревней.</p><div class="quest-progress" id="questProgress">○ Поговорить с путником</div></div>
+<div class="panel"><div class="panel-title">СНАРЯЖЕНИЕ</div><div class="inventory" id="inventory"><span>🗡️ Ржавый меч</span><span>🧪 Зелье ×2</span><span>🧥 Дорожный плащ</span></div><button id="potionBtn" class="wide">Выпить зелье <small>(восстановить 35 HP)</small></button></div>
+<div class="panel"><div class="panel-title">ЖУРНАЛ</div><div id="log" class="log"><p>Ты приходишь в себя на старом тракте. Впереди мерцает огонёк.</p></div></div>
+</aside>
+</section>
+<nav class="mobile-nav"><button data-tab="status">Статус</button><button data-tab="quest">Задание</button><button data-tab="inventory">Сумка</button></nav>
+</main><footer>FBL · Тропа Пепла <span>Прогресс сохраняется на устройстве</span></footer>
+</div><script src="game.js"></script></body></html>
