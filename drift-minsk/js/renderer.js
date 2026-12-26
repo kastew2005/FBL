@@ -207,7 +207,7 @@ export function createGaragePreview(canvas){
   lastWidth=w;lastHeight=h;gl.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
  }
  function animate(){
-  if(!active)return;resize();angle+=.004;group.rotation.y=Math.sin(angle*.55)*.12;group.rotation.y+=.004;
+  if(!active)return;resize();angle+=.004;group.rotation.y+=.004+Math.sin(angle*.55)*.0008;
   gl.render(scene,camera);requestAnimationFrame(animate);
  }
  animate();
