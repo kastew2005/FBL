@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#090d12"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>DRIFT RB — Минск</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+<section id="menu" class="screen">
+ <div class="brand"><span>RB</span><div><b>DRIFT</b><small>MINSK STREET CULTURE</small></div></div>
+ <div class="menu-copy"><p class="eyebrow">BELARUS • 53°54′N 27°34′E</p><h1>УЛИЦЫ<br><em>МИНСКА</em></h1><p class="sub">Ночные заезды. Корчи. Дым из-под колёс.</p></div>
+ <div class="garage">
+  <div class="garage-head"><span>ВЫБЕРИ СВОЙ КОРЧ</span><span id="carCount">01 / 04</span></div>
+  <div class="car-card"><div class="car-art" id="carArt"><div class="car-shape"></div></div><div class="car-info"><h2 id="carName">BMW E36</h2><p id="carDesc">Лёгкая классика для боковых проходов</p><div class="stats"><label>МОЩНОСТЬ <b id="power">280 л.с.</b></label><div class="meter"><i id="powerBar"></i></div><label>СЦЕПЛЕНИЕ <b id="grip">Среднее</b></label><div class="meter"><i id="gripBar"></i></div></div></div></div>
+  <div class="car-select"><button id="prevCar" aria-label="Предыдущая машина">‹</button><div id="dots"></div><button id="nextCar" aria-label="Следующая машина">›</button></div>
+ </div>
+ <div class="menu-bottom"><button id="start" class="primary">НАЧАТЬ ЗАЕЗД <span>→</span></button><p>МОБИЛЬНОЕ УПРАВЛЕНИЕ • FREE ROAM</p></div>
+</section>
+<section id="game" class="screen hidden">
+ <canvas id="world"></canvas>
+ <div class="hud"><div class="hud-top"><div class="location"><small>МИНСК • НОЧНОЙ РАЙОН</small><b id="street">ПР-Т НЕЗАВИСИМОСТИ</b></div><div class="score"><small>DRIFT SCORE</small><b id="score">000000</b></div><button id="pause" aria-label="Пауза">Ⅱ</button></div><div class="hud-bottom"><div class="speed"><b id="speed">0</b><small>KM/H</small></div><div class="gear"> <small>GEAR</small><b id="gear">N</b></div><div class="combo"><small>УГОЛ ЗАНОСА</small><b id="angle">0°</b></div></div></div>
+ <div class="touch left"><button data-control="left">◀</button><button data-control="right">▶</button></div>
+ <div class="touch right"><button data-control="brake">ТОРМОЗ</button><button data-control="gas" class="gas">ГАЗ</button><button data-control="handbrake" class="handbrake">РУЧНИК</button></div>
+ <button id="backMenu" class="back">✕</button>
+ <div id="pausePanel" class="overlay hidden"><div class="pause-card"><p class="eyebrow">DRIFT RB</p><h2>ПАУЗА</h2><button id="resume" class="primary">ПРОДОЛЖИТЬ</button><button id="restart">ЗАНОВО</button><button id="quit">В ГАРАЖ</button></div></div>
+</section>
+</div><script src="game.js"></script>
+</body></html>
