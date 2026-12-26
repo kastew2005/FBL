@@ -36,7 +36,7 @@ export function stepCar(state,input,dt,colliders=[]){
  while(slip>Math.PI)slip-=Math.PI*2;while(slip<-Math.PI)slip+=Math.PI*2;
  state.slip=slip*180/Math.PI;
  // Physical contact with the slalom cones.
- state.coneCooldown=state.coneCooldown||{};
+ state.coneCooldown=state.coneCooldown||{};state.coneHits=state.coneHits||{};
  let collision=false;
  for(const obstacle of colliders){
   const dx=state.x-obstacle.x,dz=state.y-obstacle.z,dist=Math.hypot(dx,dz),minDist=obstacle.radius+.92;
@@ -44,7 +44,7 @@ export function stepCar(state,input,dt,colliders=[]){
    const nx=dx/(dist||1),nz=dz/(dist||1),impact=Math.max(0,state.vx*nx+state.vz*nz);
    state.x=obstacle.x+nx*minDist;state.y=obstacle.z+nz*minDist;
    if(impact>0){state.vx-=nx*impact*1.35;state.vz-=nz*impact*1.35;collision=true}
-   if(!state.coneCooldown[obstacle.id]){state.coneCooldown[obstacle.id]=.45;state.score=Math.max(0,state.score-150)}
+   if(!state.coneCooldown[obstacle.id]){state.coneCooldown[obstacle.id]=.45;state.coneHits[obstacle.id]={tilt:(nx||1)*.9};state.score=Math.max(0,state.score-150)}
   }
  }
  for(const id in state.coneCooldown){state.coneCooldown[id]-=dt;if(state.coneCooldown[id]<=0)delete state.coneCooldown[id]}
