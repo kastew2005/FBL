@@ -179,14 +179,14 @@ export function createRenderer(canvas){
   const block=new THREE.Mesh(new THREE.BoxGeometry(7.5,1.15,2.4),(Math.round(x/8)%2)?red:white);block.position.set(x,.35,z);block.castShadow=true;scene.add(block);
  }
  // Cones arranged as a technical slalom and clipping points.
- const cones=[];
+ const cones=[],colliders=[];
  const coneMat=new THREE.MeshStandardMaterial({color:0xff6a24,roughness:.72});
  const coneBand=new THREE.MeshStandardMaterial({color:0xf4eee0,roughness:.55});
  function addCone(x,z){
   const g=new THREE.Group();const base=new THREE.Mesh(new THREE.CylinderGeometry(.43,.48,.12,12),mat(0x202326));base.position.y=.06;g.add(base);
   const body=new THREE.Mesh(new THREE.CylinderGeometry(.035,.31,.78,12),coneMat);body.position.y=.48;body.castShadow=true;g.add(body);
   const band=new THREE.Mesh(new THREE.CylinderGeometry(.12,.19,.12,12),coneBand);band.position.y=.55;g.add(band);
-  g.position.set(x,0,z);scene.add(g);cones.push(g);
+  g.position.set(x,0,z);scene.add(g);const id=cones.length;cones.push(g);colliders.push({id,x,z,radius:.52});
  }
  for(const z of [-43,-30,-17,17,30,43]){addCone(-42,z);addCone(42,z)}
  for(const x of [-28,-14,0,14,28]){addCone(x,-48);addCone(x,48)}
@@ -210,6 +210,12 @@ export function createRenderer(canvas){
   const steerAngle=state.steerAngle||0;
   carVisual.wheels.forEach((wheel,i)=>{wheel.rotation.x+=speed*.0008;if(i===0||i===1)wheel.rotation.y=steerAngle});
   carRoot.rotation.z=-(state.lateralVelocity||0)*.0018;
+  carRoot.rotation.x=Math.max(-.035,Math.min(.035,(state.longitudinalAcceleration||0)*-.001));
+  for(let i=0;i<cones.length;i++){
+   const hit=state.coneHits&&state.coneHits[i];
+   cones[i].rotation.z=hit?hit.tilt:0;
+   cones[i].rotation.x=hit?hit.tilt*.35:0;
+  }
   const forwardX=Math.sin(state.heading),forwardZ=-Math.cos(state.heading);
   const desiredCamX=x-forwardX*10,desiredCamZ=z-forwardZ*10;
   camera.position.x+=(desiredCamX-camera.position.x)*.09;
@@ -228,7 +234,7 @@ export function createRenderer(canvas){
   if(skidMeshes.length>600){for(const m of skidMeshes.splice(0,100)){scene.remove(m);m.geometry.dispose();m.material.dispose()}renderedSkids=Math.max(0,renderedSkids-100)}
   renderer.render(scene,camera);
  }
- return {draw,get size(){return {width:innerWidth,height:innerHeight}}};
+ return {draw,colliders,get size(){return {width:innerWidth,height:innerHeight}}};
 }
 export function createGaragePreview(canvas){
  const gl=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
