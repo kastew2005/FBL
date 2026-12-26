@@ -1,4 +1,4 @@
-export function stepCar(state,input,dt,viewport){
+export function stepCar(state,input,dt,colliders=[]){
  const car=state.car,steer=(input.left?-1:0)+(input.right?1:0);
  const gas=input.gas?1:0,brake=input.brake?1:0,handbrake=input.handbrake;
  state.time+=dt;
@@ -35,6 +35,20 @@ export function stepCar(state,input,dt,viewport){
  let slip=velocityAngle-state.heading;
  while(slip>Math.PI)slip-=Math.PI*2;while(slip<-Math.PI)slip+=Math.PI*2;
  state.slip=slip*180/Math.PI;
+ // Physical contact with the slalom cones.
+ state.coneCooldown=state.coneCooldown||{};
+ let collision=false;
+ for(const obstacle of colliders){
+  const dx=state.x-obstacle.x,dz=state.y-obstacle.z,dist=Math.hypot(dx,dz),minDist=obstacle.radius+.92;
+  if(dist<minDist){
+   const nx=dx/(dist||1),nz=dz/(dist||1),impact=Math.max(0,state.vx*nx+state.vz*nz);
+   state.x=obstacle.x+nx*minDist;state.y=obstacle.z+nz*minDist;
+   if(impact>0){state.vx-=nx*impact*1.35;state.vz-=nz*impact*1.35;collision=true}
+   if(!state.coneCooldown[obstacle.id]){state.coneCooldown[obstacle.id]=.45;state.score=Math.max(0,state.score-150)}
+  }
+ }
+ for(const id in state.coneCooldown){state.coneCooldown[id]-=dt;if(state.coneCooldown[id]<=0)delete state.coneCooldown[id]}
+ state.collision=collision;
  // Soft boundary response keeps the test session inside the pad.
  const bx=82,bz=65;
  if(Math.abs(state.x)>bx){state.x=Math.sign(state.x)*bx;state.vx*=-.28;state.vz*=.78}
@@ -43,9 +57,9 @@ export function stepCar(state,input,dt,viewport){
  if(drifting){state.combo+=dt;state.score+=Math.floor(Math.abs(state.slip)*state.speed*dt*.045)}else state.combo=Math.max(0,state.combo-dt*1.25);
  if(drifting&&state.time-(state.lastSkid||0)>.055){
   state.lastSkid=state.time;
-  state.skid.push({x:state.x-Math.cos(state.heading)*1.1,y:state.y-Math.sin(state.heading)*1.1,heading:state.heading,life:1});
+  state.skid.push({x:state.x-Math.sin(state.heading)*1.1,y:state.y+Math.cos(state.heading)*1.1,heading:state.heading,life:1});
   if(state.skid.length>800)state.skid.splice(0,100);
  }
  state.skid=state.skid.filter(p=>(p.life-=dt*.012)>0);
- return {drifting,angle:Math.round(Math.abs(state.slip))};
+ return {drifting,collision,angle:Math.round(Math.abs(state.slip))};
 }
