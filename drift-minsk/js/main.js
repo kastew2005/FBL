@@ -18,6 +18,7 @@ $('nextCar').addEventListener('click',()=>selectCar(selected+1));
 function updateHud(result){
  $('speed').textContent=Math.round(state.speed);
  $('angle').textContent=result.angle+'°';
+ $('angle').style.color=result.collision?'#ff795f':'';
  $('gear').textContent=state.speed<2?'N':state.speed<45?'1':state.speed<85?'2':state.speed<130?'3':'4';
  $('score').textContent=String(Math.floor(state.score)).padStart(6,'0');
  $('street').textContent='DRIFT ARENA • ТЕСТОВАЯ ПЛОЩАДКА';
@@ -25,12 +26,12 @@ function updateHud(result){
 function frame(now){
  if(!state||paused)return;
  const dt=Math.min((now-last)/1000,.04);last=now;
- const result=stepCar(state,input,dt,renderer.size);
+ const result=stepCar(state,input,dt,renderer.colliders);
  updateHud(result);renderer.draw(state);raf=requestAnimationFrame(frame);
 }
 function startRun(){
  state=createCarState(CARS[selected]);$('score').textContent='000000';
- $('street').textContent='ПР-Т НЕЗАВИСИМОСТИ';$('menu').classList.add('hidden');$('game').classList.remove('hidden');
+ $('street').textContent='DRIFT ARENA • СЛАЛОМ И КРУГИ';$('menu').classList.add('hidden');$('game').classList.remove('hidden');
  $('pausePanel').classList.add('hidden');paused=false;resetInput();last=performance.now();
  cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
 }
