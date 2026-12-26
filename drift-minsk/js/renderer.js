@@ -65,21 +65,24 @@ export function createRenderer(canvas){
  let currentCarId=null,carVisual=null;
  const tireMat=mat(0x101214,.94),rimMat=mat(0x9da5aa,.32,.82),glassMat=new THREE.MeshPhysicalMaterial({color:0x172b38,roughness:.16,metalness:.45,clearcoat:1});
  const wheelMeshes=[];
+ const smokeParticles=[],skidMeshes=[];
+ const smokeGeometry=new THREE.SphereGeometry(.22,8,7);
+ let renderedSkids=0;
  function box(parent,w,h,d,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
  function buildCar(car){
   carRoot.clear();wheelMeshes.length=0;currentCarId=car.id;
   const paint=new THREE.MeshPhysicalMaterial({color:car.color,roughness:.27,metalness:.72,clearcoat:1,clearcoatRoughness:.18});
   const dark=mat(0x11161a,.55,.3),chrome=mat(0x89949a,.24,.85);
-  const coupe=car.id!=='vaz2107';
+  const sedan=car.id==='vaz2107';
   box(carRoot,1.86,.52,4.25,paint,0,.78,0);
   box(carRoot,1.72,.24,1.05,paint,0,1.12,-1.52);
   box(carRoot,1.74,.22,.75,paint,0,1.12,1.72);
-  const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.48,.72,2.12),paint);cabin.position.set(0,1.36,-.1);cabin.castShadow=true;carRoot.add(cabin);
-  const roof=box(carRoot,1.38,.12,1.22,paint,0,1.76,-.15);
+  const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.48,.72,sedan?2.45:2.12),paint);cabin.position.set(0,1.36,sedan?-.02:-.1);cabin.castShadow=true;carRoot.add(cabin);
+  const roof=box(carRoot,1.38,.12,sedan?1.55:1.22,paint,0,1.76,sedan?-.02:-.15);
   const frontGlass=new THREE.Mesh(new THREE.PlaneGeometry(1.32,.62),glassMat);frontGlass.position.set(0,1.42,-1.17);frontGlass.rotation.x=-.48;carRoot.add(frontGlass);
   const rearGlass=new THREE.Mesh(new THREE.PlaneGeometry(1.32,.58),glassMat);rearGlass.position.set(0,1.43,.97);rearGlass.rotation.x=Math.PI+.48;carRoot.add(rearGlass);
   for(const side of [-1,1]){
-   const win=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.48),glassMat);win.position.set(side*.746,1.42,-.08);win.rotation.y=side*Math.PI/2;carRoot.add(win);
+   const win=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.48),glassMat);win.position.set(side*.746,1.42,sedan?-.02:-.08);win.rotation.y=side*Math.PI/2;carRoot.add(win);
    box(carRoot,.13,.17,.22,paint,side*.96,1.24,-.55);
   }
   for(const z of [-1.55,1.55])for(const x of [-.94,.94]){
@@ -107,7 +110,7 @@ export function createRenderer(canvas){
  function draw(state){
   if(!state)return;
   if(currentCarId!==state.car.id)buildCar(state.car);
-  const z=-state.y*.012,x=state.x*.055;
+  const z=-state.y*.012,x=state.x*.7;
   carRoot.position.set(x,.02,z);
   carRoot.rotation.y=-state.heading*.65-state.slip*.0028;
   const wheelSpin=state.speed*.015;
@@ -117,7 +120,32 @@ export function createRenderer(canvas){
   camera.position.z+=(z+9.3-camera.position.z)*.09;
   camera.lookAt(x*.72,1.05,z-7.5);
   for(const item of buildings){const rel=((z-item.baseZ)%8820+8820)%8820;item.group.position.z=z-rel}
-  for(const item of lamps){const rel=((item.baseZ-z)%11760+11760)%11760;item.group.position.z=z-rel}
+  for(const item of lamps){const rel=((z-item.baseZ)%8400+8400)%8400;item.group.position.z=z-rel}
+  if(Math.abs(state.slip)>11&&state.speed>30&&state.time-(state.renderSmokeAt||0)>.055){
+   state.renderSmokeAt=state.time;
+   for(let i=0;i<2;i++){
+    const material=new THREE.MeshBasicMaterial({color:0xcbd1d3,transparent:true,opacity:.32,depthWrite:false});
+    const puff=new THREE.Mesh(smokeGeometry,material);
+    puff.position.set(x+(Math.random()-.5)*1.25,.42,z+1.15+Math.random()*.4);
+    puff.scale.setScalar(.7+Math.random()*.55);scene.add(puff);
+    smokeParticles.push({mesh:puff,age:0,life:1.05,drift:(Math.random()-.5)*.8});
+   }
+   if(smokeParticles.length>46){const expired=smokeParticles.splice(0,4);expired.forEach(p=>{scene.remove(p.mesh);p.mesh.material.dispose()})}
+  }
+  for(let i=smokeParticles.length-1;i>=0;i--){
+   const p=smokeParticles[i];p.age+=.016;
+   p.mesh.position.x+=p.drift*.016;p.mesh.position.y+=.32*.016;p.mesh.position.z+=.5*.016;
+   p.mesh.scale.multiplyScalar(1.012);p.mesh.material.opacity=Math.max(0,.32*(1-p.age/p.life));
+   if(p.age>=p.life){scene.remove(p.mesh);p.mesh.material.dispose();smokeParticles.splice(i,1)}
+  }
+  while(renderedSkids<state.skid.length){
+   const mark=state.skid[renderedSkids++];
+   const skidMat=new THREE.MeshBasicMaterial({color:0x101214,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide});
+   const markMesh=new THREE.Mesh(new THREE.PlaneGeometry(.24,1.25),skidMat);
+   markMesh.rotation.x=-Math.PI/2;markMesh.rotation.z=state.heading*.55;
+   markMesh.position.set(mark.x*.7,-.052,-mark.y*.012);scene.add(markMesh);skidMeshes.push(markMesh);
+  }
+  if(skidMeshes.length>180){const expired=skidMeshes.splice(0,30);expired.forEach(m=>{scene.remove(m);m.material.dispose()});renderedSkids=Math.max(0,renderedSkids-30)}
   renderer.render(scene,camera);
  }
  return {draw,get size(){return {width:innerWidth,height:innerHeight}}};
