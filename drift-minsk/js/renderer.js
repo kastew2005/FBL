@@ -33,7 +33,7 @@ export function createRenderer(canvas){
 
  const buildings=[];
  const palettes=[0x343d48,0x4a4b4a,0x38434a,0x55514b,0x293943,0x454b50];
- for(let i=0;i<48;i++){
+ for(let i=0;i<36;i++){
   for(const side of [-1,1]){
    const w=7+(i*7%7),h=10+(i*13%25),depth=12+(i*5%12),x=side*(15+w/2),z=-i*245-35-(side===1?35:0);
    const group=new THREE.Group();
@@ -52,12 +52,12 @@ export function createRenderer(canvas){
  }
  const lamps=[];
  const lampMat=mat(0x30363a,.4,.7),glowMat=new THREE.MeshBasicMaterial({color:0xffdca0});
- for(let i=0;i<42;i++)for(const side of [-1,1]){
+ for(let i=0;i<30;i++)for(const side of [-1,1]){
   const group=new THREE.Group(),x=side*10.6,z=-i*280-10;
   const pole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.09,7,8),lampMat);pole.position.y=3.5;pole.castShadow=true;group.add(pole);
   const arm=new THREE.Mesh(new THREE.BoxGeometry(.9,.07,.07),lampMat);arm.position.set(-side*.38,6.85,0);group.add(arm);
   const bulb=new THREE.Mesh(new THREE.SphereGeometry(.18,10,8),glowMat);bulb.position.set(-side*.78,6.72,0);group.add(bulb);
-  const light=new THREE.PointLight(0xffd99b,20,19,2);light.position.copy(bulb.position);light.position.y+=.05;group.add(light);
+  if(i%5===0){const light=new THREE.PointLight(0xffd99b,12,16,2);light.position.copy(bulb.position);light.position.y+=.05;group.add(light)}
   group.position.set(x,0,z);scene.add(group);lamps.push({group,baseZ:z,side});
  }
 
@@ -116,7 +116,7 @@ export function createRenderer(canvas){
   camera.position.y+=(4.2-camera.position.y)*.07;
   camera.position.z+=(z+9.3-camera.position.z)*.09;
   camera.lookAt(x*.72,1.05,z-7.5);
-  for(const item of buildings){const rel=((item.baseZ-z)%11760+11760)%11760;item.group.position.z=z-rel-30}
+  for(const item of buildings){const rel=((z-item.baseZ)%8820+8820)%8820;item.group.position.z=z-rel-30}
   for(const item of lamps){const rel=((item.baseZ-z)%11760+11760)%11760;item.group.position.z=z-rel-20}
   renderer.render(scene,camera);
  }
