@@ -1,42 +1,51 @@
 export function stepCar(state,input,dt,viewport){
- const car=state.car;
- const steer=(input.left?-1:0)+(input.right?1:0);
- const accelerating=input.gas?1:0,braking=input.brake?1:0,handbrake=input.handbrake;
+ const car=state.car,steer=(input.left?-1:0)+(input.right?1:0);
+ const gas=input.gas?1:0,brake=input.brake?1:0,handbrake=input.handbrake;
  state.time+=dt;
- const target=accelerating?car.power*.31*car.acc:0;
- const acceleration=accelerating?1.45:.48;
- state.speed+=(target-state.speed)*Math.min(1,dt*acceleration);
- if(braking)state.speed=Math.max(0,state.speed-dt*125);
- if(handbrake)state.speed=Math.max(0,state.speed-dt*9);
- state.speed=Math.max(0,Math.min(220,state.speed));
-
- const speedFactor=.32+state.speed/115;
- const steerPower=steer*speedFactor*(handbrake?1.45:1);
- state.heading+=steerPower*dt;
- const gripFactor=1-car.grip/150;
- const desiredSlip=steer*state.speed*gripFactor*(handbrake?1.35:.52);
- state.slip+=(desiredSlip-state.slip)*Math.min(1,dt*(handbrake?3.2:1.55));
- if(!steer&&!handbrake)state.slip*=Math.max(0,1-dt*.72);
-
- state.y+=state.speed*dt*2.15;
- state.x+=Math.sin(state.heading)*state.speed*dt*.22+state.slip*dt*.82;
- state.x=Math.max(-7.2,Math.min(7.2,state.x));
- const drifting=state.speed>32&&Math.abs(state.slip)>11;
- if(drifting){
-  state.combo+=dt;
-  state.score+=Math.floor(Math.abs(state.slip)*state.speed*dt*.09);
-  if(state.time-(state.lastSmoke||0)>.045){
-   state.lastSmoke=state.time;
-   for(let i=0;i<2;i++)state.smoke.push({x:viewport.width/2+(Math.random()-.5)*60,y:viewport.height*.82+Math.random()*25,vx:(Math.random()-.5)*18,vy:Math.random()*-20,r:5+Math.random()*8,life:.8});
-  }
- }else state.combo=Math.max(0,state.combo-dt*1.5);
- state.smoke.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt*.8;p.r+=dt*12});
- state.smoke=state.smoke.filter(p=>p.life>0);
- state.skid=state.skid.filter(p=>(p.life-=dt*.15)>0);
- if(drifting&&state.time-(state.lastSkid||0)>.075){
+ // Arcade rear-wheel-drive model: velocity has forward and lateral components.
+ const fx=Math.sin(state.heading),fz=-Math.cos(state.heading);
+ const lx=Math.cos(state.heading),lz=Math.sin(state.heading);
+ let forward=state.vx*fx+state.vz*fz;
+ let lateral=state.vx*lx+state.vz*lz;
+ const power=car.power/280;
+ forward+=gas*(30+power*13)*dt;
+ forward-=forward*(gas?0.12:0.72)*dt;
+ if(brake)forward=Math.max(0,forward-78*dt);
+ if(handbrake){forward=Math.max(0,forward-7*dt);lateral*=Math.max(0,1-2.2*dt)}
+ forward=Math.max(0,Math.min(39,forward));
+ const speed=Math.hypot(forward,lateral);
+ const steerRate=(.22+Math.min(speed/24,1.25))*(handbrake?1.65:1);
+ state.heading+=steer*steerRate*dt*(forward>=0?1:-1);
+ // Rear grip falls sharply with handbrake, creating a controllable drift.
+ const grip=car.grip/75;
+ const lateralGrip=handbrake?1.15:2.9+grip*2.0;
+ lateral+=steer*forward*(handbrake?0.9:0.34)*dt;
+ lateral*=Math.max(0,1-lateralGrip*dt);
+ // Mild self-aligning force when the driver releases the steering.
+ if(!steer)lateral*=Math.max(0,1-(handbrake?0.18:0.85)*dt);
+ const f2x=Math.sin(state.heading),f2z=-Math.cos(state.heading);
+ const l2x=Math.cos(state.heading),l2z=Math.sin(state.heading);
+ state.vx=f2x*forward+l2x*lateral;
+ state.vz=f2z*forward+l2z*lateral;
+ state.x+=state.vx*dt;state.y+=state.vz*dt;
+ state.speed=Math.hypot(state.vx,state.vz)*3.6;
+ state.lateralVelocity=lateral;
+ state.steerAngle=steer*.42;
+ const velocityAngle=Math.atan2(state.vx,-state.vz);
+ let slip=velocityAngle-state.heading;
+ while(slip>Math.PI)slip-=Math.PI*2;while(slip<-Math.PI)slip+=Math.PI*2;
+ state.slip=slip*180/Math.PI;
+ // Soft boundary response keeps the test session inside the pad.
+ const bx=82,bz=65;
+ if(Math.abs(state.x)>bx){state.x=Math.sign(state.x)*bx;state.vx*=-.28;state.vz*=.78}
+ if(Math.abs(state.y)>bz){state.y=Math.sign(state.y)*bz;state.vz*=-.28;state.vx*=.78}
+ const drifting=state.speed>28&&Math.abs(state.slip)>12;
+ if(drifting){state.combo+=dt;state.score+=Math.floor(Math.abs(state.slip)*state.speed*dt*.045)}else state.combo=Math.max(0,state.combo-dt*1.25);
+ if(drifting&&state.time-(state.lastSkid||0)>.055){
   state.lastSkid=state.time;
-  state.skid.push({x:state.x,y:state.y,life:1});
-  if(state.skid.length>160)state.skid.splice(0,20);
+  state.skid.push({x:state.x-Math.cos(state.heading)*1.1,y:state.y-Math.sin(state.heading)*1.1,heading:state.heading,life:1});
+  if(state.skid.length>800)state.skid.splice(0,100);
  }
- return {drifting,angle:Math.round(Math.abs(state.slip)*.45)};
+ state.skid=state.skid.filter(p=>(p.life-=dt*.012)>0);
+ return {drifting,angle:Math.round(Math.abs(state.slip))};
 }
